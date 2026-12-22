@@ -352,7 +352,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("prefix")
     p.set_defaults(fn=cmd_explain_route)
     p = sub.add_parser("experiment", help="run failure-matrix trials")
-    p.add_argument("--scenarios", nargs="+", default=["link_down", "daemon_stop", "prefix_filter", "netem", "collector_stop"])
+    p.add_argument("--scenarios", nargs="+", default=["link_down", "link_down_remote", "daemon_stop", "prefix_filter", "netem", "collector_stop"])
     p.add_argument("--trials", type=int, default=10)
     p.add_argument("--hold", type=float, default=15.0, help="seconds the fault is held before restoring")
     p.add_argument("--window", type=float, default=5.0, help="observation window for restoration (s)")

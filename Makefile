@@ -61,10 +61,10 @@ integration: ## integration tests (labs must be running)
 
 test: unit integration ## all tests
 
-experiment: ## full failure matrix, 10 trials each (BGP lab + monitoring)
+experiment: ## BGP failure matrix (6 scenarios x 10 trials, ~31 min; needs lab + monitoring)
 	$(NETLAB) experiment --trials 10 --yes
 
-ospf-experiment: ## OSPF ring link failure, 10 trials
+ospf-experiment: ## OSPF ring link failure, 10 trials (~6 min)
 	$(NETLAB) -i inventory/ospf.yml experiment --scenarios ospf_link_down --trials 10 --yes
 
 versions: ## print pinned image digests and tool versions

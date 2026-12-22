@@ -13,8 +13,9 @@ monitor, deliberately break, diagnose and recover, with measured results.
   fault injection, an experiment runner and reports.
 - **Monitoring**: Prometheus exporter, alert rules that separate collector
   failures from network failures, and a provisioned Grafana dashboard.
-- **Failure matrix**: five scenarios x 10 trials each, with raw results and
-  median / p95 / worst-case summaries.
+- **Failure matrix**: seven scenarios (six on the BGP lab, one on the OSPF
+  lab) x 10 trials each, with raw results and median / p95 / worst-case
+  summaries. 70 of 70 trials recovered.
 
 Specification: [Meta_Network_Production_Engineer_Project_Specifications.md](Meta_Network_Production_Engineer_Project_Specifications.md)
 
@@ -91,11 +92,152 @@ Every command saves a timestamped JSON record under `results/runs/`.
 
 ## Results
 
-Campaign data lives in `results/experiments/`. See
-[docs/results.md](docs/results.md) for the measured numbers, how to read them
-and which component restored service in each scenario, and
-[docs/methodology.md](docs/methodology.md) for definitions, timers and
-polling intervals.
+Measured on 2026-12-22 on a MacBook Pro (Apple silicon, Docker Desktop 29.8,
+10 CPUs and 7.7 GiB visible to Docker), FRR 10.2.1. Each value is
+**median / worst case** over 10 trials, in seconds. With 10 trials the p95
+(nearest-rank method) equals the worst case. Full tables with p95, minimums
+and analysis: [docs/results.md](docs/results.md).
+
+| Scenario | Recovered | Detection | Native convergence (FRR) | Repair (after restore started) | Probes lost (of 818-1,758 sent per trial) | Restored by |
+|---|---|---|---|---|---|---|
+| Link down next to the probe source (leaf1 eth1) | 10/10 | 0.30 / 0.33 | 0 probes lost | 4.40 / 4.48 | 0 / 0 | remediation |
+| Link down one hop away (spine1 eth2) | 10/10 | 0.36 / 0.39 | 0.14 / 0.16 | 4.42 / 4.63 | 4 / 6 | remediation |
+| bgpd stopped on spine1 | 10/10 | 0.42 / 0.47 | 0.10 / 0.13 | 9.48 / 9.56 | 2 / 4 | remediation |
+| Prefix-filter typo on leaf2 | 10/10 | 6.62 / 6.92 | none: no alternate path exists | 10.61 / 10.64 | 749 / 754 | remediation |
+| 50 ms delay + 20 % loss on host1 | 10/10 | 0.41 / 0.44 | not applicable (routing healthy) | 0.34 / 0.39 | 120 / 138 | test harness |
+| Monitoring collector stopped | 10/10 | 4.97 / 5.24 | not applicable (no network impact) | 4.42 / 5.24 | 0 / 0 | test harness |
+| OSPF ring link down (r1 eth1) | 10/10 | 0.33 / 0.35 | 0 probes lost | 9.05 / 9.31 | 0 / 0 | remediation |
+
+Main findings:
+
+- **FRR's native failover kept traffic flowing in every scenario that had an
+  alternate path.** A local link failure lost no probes at 50 ms spacing. A
+  failure one hop away cost 0.12-0.16 s while the BGP withdraw propagated.
+  "0 probes lost" means the outage was shorter than one probe interval, not
+  that it was zero.
+- **The automation's repair time is mostly protocol re-establishment.** After
+  `ip link set up` or a bgpd restart, BGP needs about 4-9 s to re-establish
+  sessions and rebuild ECMP. Every remediated trial succeeded on the first
+  attempt.
+- **The prefix-filter fault is the slowest to detect (5-7 s)** because FRR
+  applies prefix-list edits after its 5 s route-map delay timer. A packet
+  capture shows the withdraw 5.07 s after the edit.
+- **Monitoring separated collector failure from network failure.** In all 10
+  collector-stop trials the network checked healthy and no network alert fired.
+- **The rule-based diagnosis was correct in 66 of 70 first detections.** The
+  4 misses were all prefix-filter trials where the first poll saw packet loss
+  before the route table changed. All 70 were correct once the fault had
+  settled.
+
+Raw data: `results/experiments/<campaign>/trials.jsonl` (one JSON line per
+trial, failures included) and `trials.csv`. Definitions of each measurement:
+[docs/methodology.md](docs/methodology.md).
+
+## Replicating the results
+
+These steps take a fresh machine to a new set of experiment results that you
+can compare with the published ones. Total time is about 50 minutes, most of
+it the experiment runs.
+
+### 1. Prerequisites
+
+- Docker. On macOS, Docker Desktop (or OrbStack) with at least 4 CPUs and
+  8 GB of memory assigned in its settings. On Linux, Docker Engine.
+- Python 3.10 or newer, `make`, `git`.
+- On Linux only, `sudo` access: `scripts/clab.sh` uses a native containerlab
+  install with `sudo` if one exists. Otherwise (and always on macOS) it runs
+  containerlab inside its pinned container, which needs nothing extra.
+- Free local ports 3000, 9090 and 9108.
+
+### 2. Install and run the offline checks (about 3 minutes)
+
+```bash
+git clone <this repository> netlab && cd netlab
+make venv              # creates .venv with the pinned Python packages
+make images            # pulls the pinned FRR, netshoot, containerlab, Prometheus, Grafana images
+make unit              # expect: 112 passed
+make check-generated   # expect: "generated files match the inventory" (twice)
+```
+
+### 3. Start both labs and the monitoring stack (about 3 minutes)
+
+```bash
+make deploy            # BGP leaf-spine; containerlab prints a table of 6 running nodes
+make ospf-deploy       # OSPF ring; 6 more nodes
+make monitoring-up     # builds the exporter image, starts Prometheus and Grafana
+sleep 20               # let BGP converge and Prometheus take a few scrapes
+```
+
+### 4. Confirm the baseline (about 1 minute)
+
+```bash
+.venv/bin/python -m netlab validate                         # expect: 88 pass, 0 fail, 0 unknown
+.venv/bin/python -m netlab -i inventory/ospf.yml validate   # expect: 81 pass, 0 fail, 0 unknown
+make integration                                            # expect: 12 passed (about 35 s)
+```
+
+Open http://localhost:3000: the dashboard should be all green, with
+"Exporter scraped" UP and 8 BGP sessions established. Do not continue until
+both validations pass. The experiment runner refuses to start a trial from
+an unhealthy baseline anyway, and records it as `baseline_failed`.
+
+### 5. Run the experiments (about 37 minutes)
+
+```bash
+make experiment        # 6 BGP scenarios x 10 trials, about 31 minutes
+make ospf-experiment   # OSPF link failure x 10 trials, about 6 minutes
+```
+
+Each command makes changes to the lab (that is the point). It prints one line
+per trial and a summary table at the end. Results go to a new directory
+`results/experiments/<UTC timestamp>-bgp` (or `-ospf`) containing
+`meta.json`, `trials.jsonl`, `trials.csv`, `summary.md` and `summary.json`.
+
+For clean timing numbers:
+
+- Keep both labs and the monitoring stack running, as in the published runs.
+- Don't run other heavy work on the machine during the experiments.
+- On a laptop, keep it plugged in and awake.
+
+To run a single scenario or a different trial count:
+
+```bash
+.venv/bin/python -m netlab experiment --scenarios prefix_filter --trials 10 --yes
+.venv/bin/python -m netlab report results/experiments/<campaign>   # rebuild summary.md from raw data
+```
+
+### 6. Compare with the published results
+
+Compare your `summary.md` files with the ones in the published campaign
+directories (listed in [docs/results.md](docs/results.md)).
+
+What should match on any machine:
+
+- 10/10 recovered in every scenario.
+- Zero lost probes for the local link failure and the OSPF link failure.
+- No alternate path for the prefix-filter fault, and detection above 5 s
+  (FRR's route-map delay timer).
+- No network alerts during the collector-stop trials.
+
+What depends on the machine:
+
+- Detection times. Each detector poll costs one round of `docker exec`, which
+  is slower on Docker Desktop than on native Linux.
+- Convergence and repair times, by tens to hundreds of milliseconds.
+
+Record your environment next to your results:
+
+```bash
+make versions          # prints host, Docker, image digests and package versions
+```
+
+### 7. Tear down
+
+```bash
+make monitoring-down
+make destroy
+make ospf-destroy
+```
 
 ## Documentation
 
@@ -106,7 +248,7 @@ polling intervals.
 | [docs/results.md](docs/results.md) | measured results per scenario |
 | [docs/runbook.md](docs/runbook.md) | validation, apply, remediation, **rollback procedure**, packet capture |
 | [docs/incidents/](docs/incidents/) | three incident reports built from recorded trials |
-| [docs/packet-analysis.md](docs/packet-analysis.md) | tcpdump of a BGP session reset during a link failure |
+| [docs/packet-analysis.md](docs/packet-analysis.md) | decoded capture of the BGP withdraw and re-advertisement during the prefix-filter fault |
 | [docs/limitations.md](docs/limitations.md) | single-host emulation vs production, design limits |
 | [docs/ai-assistance.md](docs/ai-assistance.md) | how AI-generated code was reviewed and tested; the deterministic diagnosis evaluation |
 | [docs/demo-script.md](docs/demo-script.md) | script for the demonstration video |
@@ -122,7 +264,7 @@ polling intervals.
 | A single uplink failure leaves an alternate route, with measured behavior | `test_single_uplink_failure_keeps_alternate_path`; `link_down` / `link_down_remote` trials |
 | Validators detect deliberately incorrect cases | `tests/unit/test_inventory.py`, `test_checks_diagnose.py`, `test_validator_flags_wrong_host_gateway` |
 | Monitoring distinguishes network from collector failures | alert gating in `monitoring/prometheus/alert_rules.yml`; `collector_stop` trials record `network_healthy_during_collector_outage` and the alerts that fired |
-| 10 trials per failure scenario | `results/experiments/*/trials.jsonl` |
+| 10 trials per failure scenario | `results/experiments/*/trials.jsonl` (7 scenarios x 10 trials) |
 | Recovery: validation, bounded retries, rollback docs | `netlab/remediate.py`, `docs/runbook.md`, `test_bounded_retries_when_fix_fails` |
 | Raw results support every claim | `trials.jsonl` / `trials.csv` next to every `summary.md` |
 | You can explain it independently | Only you can confirm this one. |

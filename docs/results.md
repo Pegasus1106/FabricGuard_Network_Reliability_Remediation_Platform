@@ -6,11 +6,14 @@ FRR 10.2.1. Each campaign directory holds `meta.json` (config, timers, image
 digests, git commit), `trials.jsonl` (raw, one line per trial), `trials.csv`
 and `summary.md`.
 
-| Campaign | Scenarios | Git commit |
-|---|---|---|
-| `results/experiments/20261222T073945.534Z-bgp` | link_down, daemon_stop, prefix_filter, netem, collector_stop | e49a6c8 |
-| `results/experiments/20261222T080608.780Z-bgp` | link_down_remote | 01235b3 (marked `-dirty` only because the first campaign's result files were not yet committed) |
-| `results/experiments/20261222T081106.804Z-ospf` | ospf_link_down | 01235b3 (same) |
+| Campaign | Scenarios | Duration | Git commit |
+|---|---|---|---|
+| `results/experiments/20261222T073945.534Z-bgp` | link_down, daemon_stop, prefix_filter, netem, collector_stop | 26.2 min | e49a6c8 |
+| `results/experiments/20261222T080608.780Z-bgp` | link_down_remote | 5.0 min | 01235b3 (marked `-dirty` only because the first campaign's result files were not yet committed) |
+| `results/experiments/20261222T081106.804Z-ospf` | ospf_link_down | 5.8 min | 01235b3 (same) |
+
+`link_down_remote` was added after the first campaign, so it has its own
+directory. `make experiment` now runs it together with the other five.
 
 Definitions are in [methodology.md](methodology.md). Values are **median / p95 /
 worst case** over 10 trials. p95 uses nearest rank, so with n = 10 it equals
@@ -102,6 +105,67 @@ network or data-plane alert fired. `NetlabCollectorDown` had fired by the
 was not measured separately). That is visible in
 `docs/screenshots/03-collector-down.png`, taken 35 s after stopping the
 exporter.
+
+## Reading the raw data
+
+Each line of `trials.jsonl` is one trial, including failed ones. The fields
+used above:
+
+| Field | Meaning |
+|---|---|
+| `fault_time`, `fault_ts` | when the fault was injected (lab clock) |
+| `detection_s`, `detected_by` | detection time and the checks that first failed |
+| `convergence_s` | native FRR convergence (slower probe direction); `null` = no alternate path |
+| `restoration_s`, `repair_s` | fault to stable health; restore start to stable health |
+| `probe.sent`, `probe.lost`, `probe.per_probe` | probe counts, total and per direction |
+| `paths_before` | which spine each probe flow used before the fault |
+| `remediation.actions`, `remediation.backups` | what the remediation engine did, and the config backups it took |
+| `diagnosis`, `diagnosis_under_fault` | classifier output at detection and at the end of the hold |
+| `notes`, `status` | anything unusual; `ok`, `recovery_failed`, `baseline_failed` or `error` |
+
+Example: list every trial's convergence for one scenario.
+
+```bash
+python3 -c "
+import json
+for l in open('results/experiments/20261222T080608.780Z-bgp/trials.jsonl'):
+    t = json.loads(l); print(t['trial'], t['convergence_s'], t['probe']['lost'])"
+```
+
+`trials.csv` has the same main fields for spreadsheets. To recompute a
+summary from the raw data: `.venv/bin/python -m netlab report <campaign dir>`.
+
+## Reproducing these results
+
+The full step-by-step procedure is in the README under
+[Replicating the results](../README.md#replicating-the-results). In short:
+
+```bash
+make venv images unit check-generated     # install; expect 112 passed
+make deploy ospf-deploy monitoring-up     # both labs plus monitoring
+sleep 20
+.venv/bin/python -m netlab validate                         # expect 88 pass
+.venv/bin/python -m netlab -i inventory/ospf.yml validate   # expect 81 pass
+make experiment                           # 6 BGP scenarios x 10, about 31 min
+make ospf-experiment                      # 10 OSPF trials, about 6 min
+make versions                             # record your environment
+```
+
+The published runs used these settings. Change any of them and the numbers
+change too:
+
+- Both labs and the monitoring stack were running for every campaign.
+- Experiment defaults: probes every 50 ms, a detector poll every 0.5 s, the
+  fault held for 15 s, and a 5 s observation window.
+- Timers: BGP 3/9 s, OSPF hello/dead 1/4 s, Prometheus scrape 5 s.
+
+**Expected to match on any machine:** 10/10 recovery, zero probe loss for
+the local link failure and the OSPF failure, no alternate path and detection
+above 5 s for the prefix filter, and no network alerts during collector-stop.
+
+**Expected to differ:** detection times (they include `docker exec` latency,
+which is higher on Docker Desktop than on native Linux), and convergence and
+repair times by tens to hundreds of milliseconds.
 
 ## What these results do not claim
 
