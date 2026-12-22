@@ -1,4 +1,4 @@
-# Network Reliability and Automated Remediation Lab
+# FabricGuard: Network Reliability & Remediation Platform
 
 A reproducible FRRouting network you can configure from YAML, validate,
 monitor, deliberately break, diagnose and recover, with measured results.
