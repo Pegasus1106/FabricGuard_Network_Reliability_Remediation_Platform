@@ -17,8 +17,6 @@ monitor, deliberately break, diagnose and recover, with measured results.
   lab) x 10 trials each, with raw results and median / p95 / worst-case
   summaries. 70 of 70 trials recovered.
 
-Specification: [Meta_Network_Production_Engineer_Project_Specifications.md](Meta_Network_Production_Engineer_Project_Specifications.md)
-
 ## Repository layout
 
 ```
@@ -252,7 +250,7 @@ make ospf-destroy
 | [docs/scope-and-future-work.md](docs/scope-and-future-work.md) | how the design handles single-host emulation, what the measurements cover, planned next steps |
 | [docs/screenshots/](docs/screenshots/) | dashboard screenshots |
 
-## Completion criteria (from the specification)
+## Completion criteria
 
 | Criterion | Evidence |
 |---|---|

@@ -8,9 +8,14 @@ and `summary.md`.
 
 | Campaign | Scenarios | Duration | Git commit |
 |---|---|---|---|
-| `results/experiments/20261222T073945.534Z-bgp` | link_down, daemon_stop, prefix_filter, netem, collector_stop | 26.2 min | e49a6c8 |
-| `results/experiments/20261222T080608.780Z-bgp` | link_down_remote | 5.0 min | 01235b3 (marked `-dirty` only because the first campaign's result files were not yet committed) |
-| `results/experiments/20261222T081106.804Z-ospf` | ospf_link_down | 5.8 min | 01235b3 (same) |
+| `results/experiments/20261222T073945.534Z-bgp` | link_down, daemon_stop, prefix_filter, netem, collector_stop | 26.2 min | 8c8241c |
+| `results/experiments/20261222T080608.780Z-bgp` | link_down_remote | 5.0 min | 657c335 (marked `-dirty` only because the first campaign's result files were not yet committed) |
+| `results/experiments/20261222T081106.804Z-ospf` | ospf_link_down | 5.8 min | 657c335 (same) |
+
+The `git_commit` field inside each `meta.json` holds the ID the commit had
+when the campaign ran (`e49a6c8` and `01235b3`). The repository history was
+later rewritten to update author metadata, which changed the IDs to the ones in
+the table. The code is the same.
 
 `link_down_remote` was added after the first campaign, so it has its own
 directory. `make experiment` now runs it together with the other five.
