@@ -136,6 +136,10 @@ def scenarios(inv: Inventory) -> dict[str, Scenario]:
     return {
         "link_down": LinkDown("link_down", "leaf1-spine1 uplink disabled on leaf1", "leaf1", "eth1",
                               "remediation", True),
+        # Same kind of fault one hop away from the probe source: host1->host2
+        # hashed via spine1 has to wait for spine1's withdraw to reach leaf1.
+        "link_down_remote": LinkDown("link_down_remote", "spine1-leaf2 link disabled on spine1", "spine1", "eth2",
+                                     "remediation", True),
         "daemon_stop": DaemonStop("daemon_stop", "bgpd stopped on spine1", "spine1", "bgpd",
                                   "remediation", True),
         "prefix_filter": BadPrefixFilter("prefix_filter", "leaf2 export prefix-list typo drops 10.10.2.0/24",

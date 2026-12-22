@@ -14,6 +14,7 @@ from . import checks as chk
 # scenario name -> diagnosis label that counts as correct
 EXPECTED_LABEL = {
     "link_down": "link_down",
+    "link_down_remote": "link_down",
     "ospf_link_down": "link_down",
     "daemon_stop": "routing_daemon_down",
     "prefix_filter": "route_policy",

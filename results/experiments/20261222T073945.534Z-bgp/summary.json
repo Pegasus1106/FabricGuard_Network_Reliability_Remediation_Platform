@@ -1,0 +1,292 @@
+{
+  "link_down": {
+    "trials": 10,
+    "recovered": 10,
+    "diagnosis_correct": 10,
+    "diagnosis_under_fault_correct": 10,
+    "detected": 10,
+    "detection_s": {
+      "n": 10,
+      "n_missing": 0,
+      "min": 0.294,
+      "median": 0.303,
+      "p95": 0.331,
+      "max": 0.331
+    },
+    "convergence_s": {
+      "n": 10,
+      "n_missing": 0,
+      "min": 0.0,
+      "median": 0.0,
+      "p95": 0.0,
+      "max": 0.0
+    },
+    "restoration_s": {
+      "n": 10,
+      "n_missing": 0,
+      "min": 19.814,
+      "median": 19.867,
+      "p95": 19.981,
+      "max": 19.981
+    },
+    "repair_s": {
+      "n": 10,
+      "n_missing": 0,
+      "min": 4.355,
+      "median": 4.403,
+      "p95": 4.483,
+      "max": 4.483
+    },
+    "loss_ratio": {
+      "n": 10,
+      "n_missing": 0,
+      "min": 0.0,
+      "median": 0.0,
+      "p95": 0.0,
+      "max": 0.0
+    },
+    "lost_probes": {
+      "n": 10,
+      "n_missing": 0,
+      "min": 0,
+      "median": 0.0,
+      "p95": 0,
+      "max": 0
+    },
+    "restored_by": [
+      "remediation"
+    ]
+  },
+  "daemon_stop": {
+    "trials": 10,
+    "recovered": 10,
+    "diagnosis_correct": 10,
+    "diagnosis_under_fault_correct": 10,
+    "detected": 10,
+    "detection_s": {
+      "n": 10,
+      "n_missing": 0,
+      "min": 0.403,
+      "median": 0.424,
+      "p95": 0.474,
+      "max": 0.474
+    },
+    "convergence_s": {
+      "n": 10,
+      "n_missing": 0,
+      "min": 0.079,
+      "median": 0.102,
+      "p95": 0.129,
+      "max": 0.129
+    },
+    "restoration_s": {
+      "n": 10,
+      "n_missing": 0,
+      "min": 24.765,
+      "median": 24.865,
+      "p95": 25.067,
+      "max": 25.067
+    },
+    "repair_s": {
+      "n": 10,
+      "n_missing": 0,
+      "min": 9.416,
+      "median": 9.482,
+      "p95": 9.559,
+      "max": 9.559
+    },
+    "loss_ratio": {
+      "n": 10,
+      "n_missing": 0,
+      "min": 0.002,
+      "median": 0.002,
+      "p95": 0.003,
+      "max": 0.003
+    },
+    "lost_probes": {
+      "n": 10,
+      "n_missing": 0,
+      "min": 2,
+      "median": 2.0,
+      "p95": 4,
+      "max": 4
+    },
+    "restored_by": [
+      "remediation"
+    ]
+  },
+  "prefix_filter": {
+    "trials": 10,
+    "recovered": 10,
+    "diagnosis_correct": 6,
+    "diagnosis_under_fault_correct": 10,
+    "detected": 10,
+    "detection_s": {
+      "n": 10,
+      "n_missing": 0,
+      "min": 5.155,
+      "median": 6.618,
+      "p95": 6.915,
+      "max": 6.915
+    },
+    "convergence_s": {
+      "n": 0,
+      "n_missing": 10,
+      "median": null,
+      "p95": null,
+      "max": null,
+      "min": null
+    },
+    "restoration_s": {
+      "n": 10,
+      "n_missing": 0,
+      "min": 25.362,
+      "median": 26.971,
+      "p95": 27.096,
+      "max": 27.096
+    },
+    "repair_s": {
+      "n": 10,
+      "n_missing": 0,
+      "min": 9.047,
+      "median": 10.607,
+      "p95": 10.642,
+      "max": 10.642
+    },
+    "loss_ratio": {
+      "n": 10,
+      "n_missing": 0,
+      "min": 0.6,
+      "median": 0.601,
+      "p95": 0.641,
+      "max": 0.641
+    },
+    "lost_probes": {
+      "n": 10,
+      "n_missing": 0,
+      "min": 740,
+      "median": 748.5,
+      "p95": 754,
+      "max": 754
+    },
+    "restored_by": [
+      "remediation"
+    ]
+  },
+  "netem": {
+    "trials": 10,
+    "recovered": 10,
+    "diagnosis_correct": 10,
+    "diagnosis_under_fault_correct": 10,
+    "detected": 10,
+    "detection_s": {
+      "n": 10,
+      "n_missing": 0,
+      "min": 0.394,
+      "median": 0.412,
+      "p95": 0.438,
+      "max": 0.438
+    },
+    "convergence_s": {
+      "n": 0,
+      "n_missing": 10,
+      "median": null,
+      "p95": null,
+      "max": null,
+      "min": null
+    },
+    "restoration_s": {
+      "n": 10,
+      "n_missing": 0,
+      "min": 15.754,
+      "median": 15.799,
+      "p95": 15.844,
+      "max": 15.844
+    },
+    "repair_s": {
+      "n": 10,
+      "n_missing": 0,
+      "min": 0.314,
+      "median": 0.336,
+      "p95": 0.385,
+      "max": 0.385
+    },
+    "loss_ratio": {
+      "n": 10,
+      "n_missing": 0,
+      "min": 0.135,
+      "median": 0.146,
+      "p95": 0.168,
+      "max": 0.168
+    },
+    "lost_probes": {
+      "n": 10,
+      "n_missing": 0,
+      "min": 110,
+      "median": 120.0,
+      "p95": 138,
+      "max": 138
+    },
+    "restored_by": [
+      "harness"
+    ]
+  },
+  "collector_stop": {
+    "trials": 10,
+    "recovered": 10,
+    "diagnosis_correct": 10,
+    "diagnosis_under_fault_correct": 10,
+    "detected": 10,
+    "detection_s": {
+      "n": 10,
+      "n_missing": 0,
+      "min": 2.686,
+      "median": 4.965,
+      "p95": 5.237,
+      "max": 5.237
+    },
+    "convergence_s": {
+      "n": 0,
+      "n_missing": 10,
+      "median": null,
+      "p95": null,
+      "max": null,
+      "min": null
+    },
+    "restoration_s": {
+      "n": 10,
+      "n_missing": 0,
+      "min": 17.532,
+      "median": 19.876,
+      "p95": 20.618,
+      "max": 20.618
+    },
+    "repair_s": {
+      "n": 10,
+      "n_missing": 0,
+      "min": 2.003,
+      "median": 4.415,
+      "p95": 5.239,
+      "max": 5.239
+    },
+    "loss_ratio": {
+      "n": 10,
+      "n_missing": 0,
+      "min": 0.0,
+      "median": 0.0,
+      "p95": 0.0,
+      "max": 0.0
+    },
+    "lost_probes": {
+      "n": 10,
+      "n_missing": 0,
+      "min": 0,
+      "median": 0.0,
+      "p95": 0,
+      "max": 0
+    },
+    "restored_by": [
+      "harness"
+    ]
+  }
+}

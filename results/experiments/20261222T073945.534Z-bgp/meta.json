@@ -1,0 +1,62 @@
+{
+  "inventory": "bgp.yml",
+  "inventory_digest": "340b1b391684",
+  "git_commit": "e49a6c8",
+  "config": {
+    "trials": 10,
+    "pre_fault_s": 3.0,
+    "hold_s": 15.0,
+    "detect_timeout_s": 30.0,
+    "poll_interval_s": 0.5,
+    "observation_window_s": 5.0,
+    "restore_timeout_s": 90.0,
+    "probe_interval_s": 0.05,
+    "prometheus_url": "http://localhost:9090",
+    "max_remediation_attempts": 3
+  },
+  "timers": {
+    "bgp_keepalive": 3,
+    "bgp_holdtime": 9,
+    "bgp_connect_retry": 5
+  },
+  "images": {
+    "nicolaka/netshoot:v0.13": "nicolaka/netshoot@sha256:a20c2531bf35436ed3766cd6cfe89d352b050ccc4d7005ce6400adf97503da1b",
+    "quay.io/frrouting/frr:10.2.1": "quay.io/frrouting/frr@sha256:e47e67bd612030cb1bedee2bde85b73913f2ea021573b749deb21d94940f03c1"
+  },
+  "host": {
+    "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+    "python": "3.15.2",
+    "docker_server": "29.8.0 linux/arm64",
+    "docker_cpus": "10",
+    "docker_mem_bytes": "8319504384"
+  },
+  "scenarios": {
+    "link_down": {
+      "description": "leaf1-spine1 uplink disabled on leaf1",
+      "restored_by": "remediation",
+      "native_failover_expected": true
+    },
+    "daemon_stop": {
+      "description": "bgpd stopped on spine1",
+      "restored_by": "remediation",
+      "native_failover_expected": true
+    },
+    "prefix_filter": {
+      "description": "leaf2 export prefix-list typo drops 10.10.2.0/24",
+      "restored_by": "remediation",
+      "native_failover_expected": false
+    },
+    "netem": {
+      "description": "50 ms delay + 20% loss on host1 data interface",
+      "restored_by": "harness",
+      "native_failover_expected": false
+    },
+    "collector_stop": {
+      "description": "monitoring exporter container stopped",
+      "restored_by": "harness",
+      "native_failover_expected": false
+    }
+  },
+  "started": "20261222T073946.244Z",
+  "finished": "20261222T080555.251Z"
+}
