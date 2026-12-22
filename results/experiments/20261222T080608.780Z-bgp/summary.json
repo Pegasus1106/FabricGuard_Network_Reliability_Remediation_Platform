@@ -1,0 +1,60 @@
+{
+  "link_down_remote": {
+    "trials": 10,
+    "recovered": 10,
+    "diagnosis_correct": 10,
+    "diagnosis_under_fault_correct": 10,
+    "detected": 10,
+    "detection_s": {
+      "n": 10,
+      "n_missing": 0,
+      "min": 0.343,
+      "median": 0.359,
+      "p95": 0.385,
+      "max": 0.385
+    },
+    "convergence_s": {
+      "n": 10,
+      "n_missing": 0,
+      "min": 0.118,
+      "median": 0.136,
+      "p95": 0.158,
+      "max": 0.158
+    },
+    "restoration_s": {
+      "n": 10,
+      "n_missing": 0,
+      "min": 19.657,
+      "median": 19.742,
+      "p95": 19.994,
+      "max": 19.994
+    },
+    "repair_s": {
+      "n": 10,
+      "n_missing": 0,
+      "min": 4.338,
+      "median": 4.42,
+      "p95": 4.633,
+      "max": 4.633
+    },
+    "loss_ratio": {
+      "n": 10,
+      "n_missing": 0,
+      "min": 0.004,
+      "median": 0.004,
+      "p95": 0.006,
+      "max": 0.006
+    },
+    "lost_probes": {
+      "n": 10,
+      "n_missing": 0,
+      "min": 4,
+      "median": 4.0,
+      "p95": 6,
+      "max": 6
+    },
+    "restored_by": [
+      "remediation"
+    ]
+  }
+}

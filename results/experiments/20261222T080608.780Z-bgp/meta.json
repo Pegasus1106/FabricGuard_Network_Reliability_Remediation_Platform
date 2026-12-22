@@ -1,0 +1,42 @@
+{
+  "inventory": "bgp.yml",
+  "inventory_digest": "340b1b391684",
+  "git_commit": "01235b3",
+  "config": {
+    "trials": 10,
+    "pre_fault_s": 3.0,
+    "hold_s": 15.0,
+    "detect_timeout_s": 30.0,
+    "poll_interval_s": 0.5,
+    "observation_window_s": 5.0,
+    "restore_timeout_s": 90.0,
+    "probe_interval_s": 0.05,
+    "prometheus_url": "http://localhost:9090",
+    "max_remediation_attempts": 3
+  },
+  "timers": {
+    "bgp_keepalive": 3,
+    "bgp_holdtime": 9,
+    "bgp_connect_retry": 5
+  },
+  "images": {
+    "nicolaka/netshoot:v0.13": "nicolaka/netshoot@sha256:a20c2531bf35436ed3766cd6cfe89d352b050ccc4d7005ce6400adf97503da1b",
+    "quay.io/frrouting/frr:10.2.1": "quay.io/frrouting/frr@sha256:e47e67bd612030cb1bedee2bde85b73913f2ea021573b749deb21d94940f03c1"
+  },
+  "host": {
+    "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+    "python": "3.15.2",
+    "docker_server": "29.8.0 linux/arm64",
+    "docker_cpus": "10",
+    "docker_mem_bytes": "8319504384"
+  },
+  "scenarios": {
+    "link_down_remote": {
+      "description": "spine1-leaf2 link disabled on spine1",
+      "restored_by": "remediation",
+      "native_failover_expected": true
+    }
+  },
+  "started": "20261222T080609.411Z",
+  "finished": "20261222T081106.645Z"
+}

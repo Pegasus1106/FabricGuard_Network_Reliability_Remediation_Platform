@@ -1,0 +1,60 @@
+{
+  "ospf_link_down": {
+    "trials": 10,
+    "recovered": 10,
+    "diagnosis_correct": 10,
+    "diagnosis_under_fault_correct": 10,
+    "detected": 10,
+    "detection_s": {
+      "n": 10,
+      "n_missing": 0,
+      "min": 0.302,
+      "median": 0.326,
+      "p95": 0.351,
+      "max": 0.351
+    },
+    "convergence_s": {
+      "n": 10,
+      "n_missing": 0,
+      "min": 0.0,
+      "median": 0.0,
+      "p95": 0.0,
+      "max": 0.0
+    },
+    "restoration_s": {
+      "n": 10,
+      "n_missing": 0,
+      "min": 20.235,
+      "median": 24.529,
+      "p95": 24.789,
+      "max": 24.789
+    },
+    "repair_s": {
+      "n": 10,
+      "n_missing": 0,
+      "min": 4.656,
+      "median": 9.052,
+      "p95": 9.31,
+      "max": 9.31
+    },
+    "loss_ratio": {
+      "n": 10,
+      "n_missing": 0,
+      "min": 0.0,
+      "median": 0.0,
+      "p95": 0.0,
+      "max": 0.0
+    },
+    "lost_probes": {
+      "n": 10,
+      "n_missing": 0,
+      "min": 0,
+      "median": 0.0,
+      "p95": 0,
+      "max": 0
+    },
+    "restored_by": [
+      "remediation"
+    ]
+  }
+}

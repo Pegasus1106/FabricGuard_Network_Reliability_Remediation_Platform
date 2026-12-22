@@ -13,3 +13,8 @@ The PNGs in this folder were captured from the provisioned Grafana dashboard
 To re-capture: `make deploy monitoring-up`, put the lab in the state you want,
 wait about 30 s for the panels to fill, then run
 `scripts/screenshot.sh docs/screenshots/<name>.png`.
+
+Known dashboard quirk: when the exporter is down, stat panels show "NO DATA"
+in the color of their lowest threshold, so some appear green. Read the
+"Exporter scraped" panel first. If it is DOWN, every other panel is unknown,
+not healthy.
