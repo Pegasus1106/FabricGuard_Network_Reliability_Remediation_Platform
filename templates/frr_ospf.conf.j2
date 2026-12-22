@@ -1,0 +1,36 @@
+{# Rendered per router from inventory/ospf.yml. Do not edit generated output by hand. -#}
+frr version 10.2.1
+frr defaults traditional
+hostname {{ r.name }}
+log file /tmp/frr.log informational
+log timestamp precision 3
+no ipv6 forwarding
+service integrated-vtysh-config
+!
+interface lo
+ ip address {{ r.loopback }}
+ ip ospf area {{ r.ospf.area }}
+ ip ospf passive
+exit
+!
+{% for intf, ip in interfaces %}
+interface {{ intf }}
+ description {{ descriptions[intf] }}
+ ip address {{ ip }}
+{% if intf in r.ospf.interfaces %}
+ ip ospf area {{ r.ospf.area }}
+ ip ospf network point-to-point
+ ip ospf hello-interval {{ hello }}
+ ip ospf dead-interval {{ dead }}
+{% elif intf in r.ospf.passive %}
+ ip ospf area {{ r.ospf.area }}
+ ip ospf passive
+{% endif %}
+exit
+!
+{% endfor %}
+router ospf
+ ospf router-id {{ r.router_id }}
+ log-adjacency-changes detail
+exit
+!

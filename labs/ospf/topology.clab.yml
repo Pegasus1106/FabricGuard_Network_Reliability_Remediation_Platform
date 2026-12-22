@@ -1,0 +1,81 @@
+# Containerlab topology rendered from inventory/ospf.yml (digest 087580522036).
+# Regenerate with: make generate
+name: netlab-ospf
+
+mgmt:
+  network: netlab-ospf-mgmt
+  ipv4-subnet: 172.30.31.0/24
+
+topology:
+  nodes:
+    r1:
+      kind: linux
+      image: quay.io/frrouting/frr:10.2.1
+      cmd: /usr/local/bin/frr-start.sh
+      binds:
+        - configs/r1:/etc/frr
+        - frr-start.sh:/usr/local/bin/frr-start.sh:ro
+      labels:
+        netlab.role: router
+    r2:
+      kind: linux
+      image: quay.io/frrouting/frr:10.2.1
+      cmd: /usr/local/bin/frr-start.sh
+      binds:
+        - configs/r2:/etc/frr
+        - frr-start.sh:/usr/local/bin/frr-start.sh:ro
+      labels:
+        netlab.role: router
+    r3:
+      kind: linux
+      image: quay.io/frrouting/frr:10.2.1
+      cmd: /usr/local/bin/frr-start.sh
+      binds:
+        - configs/r3:/etc/frr
+        - frr-start.sh:/usr/local/bin/frr-start.sh:ro
+      labels:
+        netlab.role: router
+    pc1:
+      kind: linux
+      image: nicolaka/netshoot:v0.13
+      cmd: sleep infinity
+      exec:
+        - ip link set eth1 up
+        - ip addr replace 10.20.1.10/24 dev eth1
+        # Data-plane default route via the leaf. Management stays on eth0 for
+        # its own subnet only, so probes cannot fall back to the mgmt network.
+        - ip route replace default via 10.20.1.1 dev eth1
+      labels:
+        netlab.role: host
+    pc2:
+      kind: linux
+      image: nicolaka/netshoot:v0.13
+      cmd: sleep infinity
+      exec:
+        - ip link set eth1 up
+        - ip addr replace 10.20.2.10/24 dev eth1
+        # Data-plane default route via the leaf. Management stays on eth0 for
+        # its own subnet only, so probes cannot fall back to the mgmt network.
+        - ip route replace default via 10.20.2.1 dev eth1
+      labels:
+        netlab.role: host
+    pc3:
+      kind: linux
+      image: nicolaka/netshoot:v0.13
+      cmd: sleep infinity
+      exec:
+        - ip link set eth1 up
+        - ip addr replace 10.20.3.10/24 dev eth1
+        # Data-plane default route via the leaf. Management stays on eth0 for
+        # its own subnet only, so probes cannot fall back to the mgmt network.
+        - ip route replace default via 10.20.3.1 dev eth1
+      labels:
+        netlab.role: host
+
+  links:
+    - endpoints: ["r1:eth1", "r2:eth2"]
+    - endpoints: ["r2:eth1", "r3:eth2"]
+    - endpoints: ["r3:eth1", "r1:eth2"]
+    - endpoints: ["r1:eth3", "pc1:eth1"]
+    - endpoints: ["r2:eth3", "pc2:eth1"]
+    - endpoints: ["r3:eth3", "pc3:eth1"]

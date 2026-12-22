@@ -1,0 +1,5 @@
+PING 10.10.9.9 (10.10.9.9) from 10.10.1.10 eth1: 56(84) bytes of data.
+
+--- 10.10.9.9 ping statistics ---
+5 packets transmitted, 0 received, 100% packet loss, time 834ms
+

@@ -1,0 +1,40 @@
+# Containerlab topology rendered from {{ inventory_path }} (digest {{ digest }}).
+# Regenerate with: make generate
+name: {{ inv.name }}
+
+mgmt:
+  network: {{ inv.mgmt_network }}
+  ipv4-subnet: {{ inv.mgmt_subnet }}
+
+topology:
+  nodes:
+{% for name, r in routers %}
+    {{ name }}:
+      kind: linux
+      image: {{ inv.router_image }}
+      cmd: /usr/local/bin/frr-start.sh
+      binds:
+        - configs/{{ name }}:/etc/frr
+        - frr-start.sh:/usr/local/bin/frr-start.sh:ro
+      labels:
+        netlab.role: router
+{% endfor %}
+{% for name, h in hosts %}
+    {{ name }}:
+      kind: linux
+      image: {{ inv.host_image }}
+      cmd: sleep infinity
+      exec:
+        - ip link set {{ h.interface }} up
+        - ip addr replace {{ h.ip }} dev {{ h.interface }}
+        # Data-plane default route via the leaf. Management stays on eth0 for
+        # its own subnet only, so probes cannot fall back to the mgmt network.
+        - ip route replace default via {{ h.gateway }} dev {{ h.interface }}
+      labels:
+        netlab.role: host
+{% endfor %}
+
+  links:
+{% for l in inv.links %}
+    - endpoints: ["{{ l.a.node }}:{{ l.a.interface }}", "{{ l.b.node }}:{{ l.b.interface }}"]
+{% endfor %}

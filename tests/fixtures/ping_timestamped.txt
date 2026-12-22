@@ -1,0 +1,10 @@
+PING 10.10.2.10 (10.10.2.10) from 10.10.1.10 eth1: 56(84) bytes of data.
+[1797923274.447037] 64 bytes from 10.10.2.10: icmp_seq=1 ttl=61 time=0.117 ms
+[1797923274.498775] 64 bytes from 10.10.2.10: icmp_seq=2 ttl=61 time=0.126 ms
+[1797923274.549811] 64 bytes from 10.10.2.10: icmp_seq=3 ttl=61 time=0.151 ms
+[1797923274.601528] 64 bytes from 10.10.2.10: icmp_seq=4 ttl=61 time=0.135 ms
+[1797923274.654558] 64 bytes from 10.10.2.10: icmp_seq=5 ttl=61 time=0.137 ms
+
+--- 10.10.2.10 ping statistics ---
+5 packets transmitted, 5 received, 0% packet loss, time 207ms
+rtt min/avg/max/mdev = 0.117/0.133/0.151/0.011 ms

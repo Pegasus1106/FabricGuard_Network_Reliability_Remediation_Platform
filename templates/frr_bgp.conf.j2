@@ -1,0 +1,64 @@
+{# Rendered per router from inventory/bgp.yml. Do not edit generated output by hand.
+   The output is kept in FRR's canonical form: lines that are already the
+   default under 'frr defaults datacenter' (log-neighbor-changes, timers 3/9,
+   ipv4-unicast activation) are omitted, so a healthy router shows an empty
+   frr-reload diff against this file. -#}
+frr version 10.2.1
+frr defaults datacenter
+hostname {{ r.name }}
+log file /tmp/frr.log informational
+log timestamp precision 3
+no ipv6 forwarding
+service integrated-vtysh-config
+!
+interface lo
+ ip address {{ r.loopback }}
+exit
+!
+{% for intf, ip in interfaces %}
+interface {{ intf }}
+ description {{ descriptions[intf] }}
+ ip address {{ ip }}
+exit
+!
+{% endfor %}
+{% for pl in prefix_lists %}
+{% for entry in pl.entries %}
+ip prefix-list {{ pl.name }} seq {{ entry.seq }} {{ entry.action }} {{ entry.prefix }}{% if entry.ge %} ge {{ entry.ge }}{% endif %}{% if entry.le %} le {{ entry.le }}{% endif %}
+
+{% endfor %}
+!
+{% endfor %}
+{% for rm in route_maps %}
+route-map {{ rm.name }} permit 10
+{% if rm.prefix_list %}
+ match ip address prefix-list {{ rm.prefix_list }}
+{% endif %}
+exit
+!
+{% endfor %}
+router bgp {{ r.bgp.asn }}
+ bgp router-id {{ r.router_id }}
+{% if (keepalive, holdtime) != (3, 9) %}
+ timers bgp {{ keepalive }} {{ holdtime }}
+{% endif %}
+{% for n in neighbors %}
+ neighbor {{ n.ip }} remote-as {{ n.asn }}
+ neighbor {{ n.ip }} description {{ n.name }}
+ neighbor {{ n.ip }} timers connect {{ connect_retry }}
+{% endfor %}
+ !
+ address-family ipv4 unicast
+{% for net in r.bgp.advertise %}
+  network {{ net }}
+{% endfor %}
+{% for n in neighbors %}
+  neighbor {{ n.ip }} route-map {{ n.rm_in }} in
+  neighbor {{ n.ip }} route-map {{ n.rm_out }} out
+{% endfor %}
+{% if r.bgp.maximum_paths > 1 %}
+  maximum-paths {{ r.bgp.maximum_paths }}
+{% endif %}
+ exit-address-family
+exit
+!

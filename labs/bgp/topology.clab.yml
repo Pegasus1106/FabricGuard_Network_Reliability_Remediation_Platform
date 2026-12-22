@@ -1,0 +1,78 @@
+# Containerlab topology rendered from inventory/bgp.yml (digest 340b1b391684).
+# Regenerate with: make generate
+name: netlab-bgp
+
+mgmt:
+  network: netlab-bgp-mgmt
+  ipv4-subnet: 172.30.30.0/24
+
+topology:
+  nodes:
+    leaf1:
+      kind: linux
+      image: quay.io/frrouting/frr:10.2.1
+      cmd: /usr/local/bin/frr-start.sh
+      binds:
+        - configs/leaf1:/etc/frr
+        - frr-start.sh:/usr/local/bin/frr-start.sh:ro
+      labels:
+        netlab.role: router
+    leaf2:
+      kind: linux
+      image: quay.io/frrouting/frr:10.2.1
+      cmd: /usr/local/bin/frr-start.sh
+      binds:
+        - configs/leaf2:/etc/frr
+        - frr-start.sh:/usr/local/bin/frr-start.sh:ro
+      labels:
+        netlab.role: router
+    spine1:
+      kind: linux
+      image: quay.io/frrouting/frr:10.2.1
+      cmd: /usr/local/bin/frr-start.sh
+      binds:
+        - configs/spine1:/etc/frr
+        - frr-start.sh:/usr/local/bin/frr-start.sh:ro
+      labels:
+        netlab.role: router
+    spine2:
+      kind: linux
+      image: quay.io/frrouting/frr:10.2.1
+      cmd: /usr/local/bin/frr-start.sh
+      binds:
+        - configs/spine2:/etc/frr
+        - frr-start.sh:/usr/local/bin/frr-start.sh:ro
+      labels:
+        netlab.role: router
+    host1:
+      kind: linux
+      image: nicolaka/netshoot:v0.13
+      cmd: sleep infinity
+      exec:
+        - ip link set eth1 up
+        - ip addr replace 10.10.1.10/24 dev eth1
+        # Data-plane default route via the leaf. Management stays on eth0 for
+        # its own subnet only, so probes cannot fall back to the mgmt network.
+        - ip route replace default via 10.10.1.1 dev eth1
+      labels:
+        netlab.role: host
+    host2:
+      kind: linux
+      image: nicolaka/netshoot:v0.13
+      cmd: sleep infinity
+      exec:
+        - ip link set eth1 up
+        - ip addr replace 10.10.2.10/24 dev eth1
+        # Data-plane default route via the leaf. Management stays on eth0 for
+        # its own subnet only, so probes cannot fall back to the mgmt network.
+        - ip route replace default via 10.10.2.1 dev eth1
+      labels:
+        netlab.role: host
+
+  links:
+    - endpoints: ["spine1:eth1", "leaf1:eth1"]
+    - endpoints: ["spine1:eth2", "leaf2:eth1"]
+    - endpoints: ["spine2:eth1", "leaf1:eth2"]
+    - endpoints: ["spine2:eth2", "leaf2:eth2"]
+    - endpoints: ["leaf1:eth3", "host1:eth1"]
+    - endpoints: ["leaf2:eth3", "host2:eth1"]

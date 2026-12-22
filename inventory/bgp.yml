@@ -1,0 +1,76 @@
+# Intended state for the BGP leaf-spine lab.
+# This file is the single source of truth: router configs, the containerlab
+# topology, and every validation expectation are derived from it.
+lab:
+  name: netlab-bgp
+  protocol: bgp
+  mgmt:
+    network: netlab-bgp-mgmt
+    ipv4_subnet: 172.30.30.0/24
+  images:
+    router: quay.io/frrouting/frr:10.2.1
+    host: nicolaka/netshoot:v0.13
+
+timers:
+  bgp_keepalive: 3
+  bgp_holdtime: 9
+  bgp_connect_retry: 5
+
+routers:
+  spine1:
+    loopback: 10.255.0.1/32
+    bgp:
+      asn: 65000
+      export: all              # re-advertise every accepted route
+      import: peer-originated  # accept only what each peer is allowed to originate
+      advertise: [10.255.0.1/32]
+      neighbors: [leaf1, leaf2]
+  spine2:
+    loopback: 10.255.0.2/32
+    bgp:
+      asn: 65000
+      export: all
+      import: peer-originated
+      advertise: [10.255.0.2/32]
+      neighbors: [leaf1, leaf2]
+  leaf1:
+    loopback: 10.255.1.1/32
+    bgp:
+      asn: 65101
+      export: originated       # never act as transit between spines
+      import:
+        - {prefix: 10.10.0.0/16, le: 24}
+        - {prefix: 10.255.0.0/16, le: 32}
+      advertise: [10.10.1.0/24, 10.255.1.1/32]
+      neighbors: [spine1, spine2]
+      maximum_paths: 2
+  leaf2:
+    loopback: 10.255.1.2/32
+    bgp:
+      asn: 65102
+      export: originated
+      import:
+        - {prefix: 10.10.0.0/16, le: 24}
+        - {prefix: 10.255.0.0/16, le: 32}
+      advertise: [10.10.2.0/24, 10.255.1.2/32]
+      neighbors: [spine1, spine2]
+      maximum_paths: 2
+
+hosts:
+  host1: {interface: eth1, ip: 10.10.1.10/24, gateway: 10.10.1.1}
+  host2: {interface: eth1, ip: 10.10.2.10/24, gateway: 10.10.2.1}
+
+# Point-to-point links use /31s (RFC 3021). Host-facing links use the host /24.
+links:
+  - {a: {node: spine1, interface: eth1, ip: 10.0.0.0/31}, b: {node: leaf1, interface: eth1, ip: 10.0.0.1/31}}
+  - {a: {node: spine1, interface: eth2, ip: 10.0.0.2/31}, b: {node: leaf2, interface: eth1, ip: 10.0.0.3/31}}
+  - {a: {node: spine2, interface: eth1, ip: 10.0.0.4/31}, b: {node: leaf1, interface: eth2, ip: 10.0.0.5/31}}
+  - {a: {node: spine2, interface: eth2, ip: 10.0.0.6/31}, b: {node: leaf2, interface: eth2, ip: 10.0.0.7/31}}
+  - {a: {node: leaf1, interface: eth3, ip: 10.10.1.1/24}, b: {node: host1, interface: eth1, ip: 10.10.1.10/24}}
+  - {a: {node: leaf2, interface: eth3, ip: 10.10.2.1/24}, b: {node: host2, interface: eth1, ip: 10.10.2.10/24}}
+
+# Data-plane probes. They run inside the hosts and are pinned to the data
+# interface so a working management network cannot mask a forwarding failure.
+probes:
+  - {name: host1-to-host2, source: host1, target: 10.10.2.10}
+  - {name: host2-to-host1, source: host2, target: 10.10.1.10}

@@ -1,0 +1,8 @@
+2026-12-22 07:35:17,247  INFO: Called via "Namespace(input=None, reload=False, test=True, debug=False, log_level='info', stdout=True, pathspace=None, filename='/etc/frr/frr.conf', overwrite=False, bindir='/usr/bin', confdir='/etc/frr', rundir='/var/run/frr', vty_socket=None, daemon='', test_reset=False)"
+2026-12-22 07:35:17,248  INFO: Loading Config object from file /etc/frr/frr.conf
+2026-12-22 07:35:17,254  INFO: Loading Config object from vtysh show running
+2026-12-22 07:35:17,262  INFO: "frr version 10.2.1_git" cannot be removed
+
+Lines To Add
+============
+frr version 10.2.1

@@ -1,0 +1,44 @@
+# Intended state for the OSPF learning lab: three routers in a ring, one host
+# per router. Kept separate from the BGP lab (no redistribution).
+lab:
+  name: netlab-ospf
+  protocol: ospf
+  mgmt:
+    network: netlab-ospf-mgmt
+    ipv4_subnet: 172.30.31.0/24
+  images:
+    router: quay.io/frrouting/frr:10.2.1
+    host: nicolaka/netshoot:v0.13
+
+timers:
+  ospf_hello: 1
+  ospf_dead: 4
+
+routers:
+  r1:
+    loopback: 10.255.10.1/32
+    ospf: {area: 0.0.0.0, interfaces: [eth1, eth2], passive: [lo, eth3]}
+  r2:
+    loopback: 10.255.10.2/32
+    ospf: {area: 0.0.0.0, interfaces: [eth1, eth2], passive: [lo, eth3]}
+  r3:
+    loopback: 10.255.10.3/32
+    ospf: {area: 0.0.0.0, interfaces: [eth1, eth2], passive: [lo, eth3]}
+
+hosts:
+  pc1: {interface: eth1, ip: 10.20.1.10/24, gateway: 10.20.1.1}
+  pc2: {interface: eth1, ip: 10.20.2.10/24, gateway: 10.20.2.1}
+  pc3: {interface: eth1, ip: 10.20.3.10/24, gateway: 10.20.3.1}
+
+links:
+  - {a: {node: r1, interface: eth1, ip: 10.1.0.0/31}, b: {node: r2, interface: eth2, ip: 10.1.0.1/31}}
+  - {a: {node: r2, interface: eth1, ip: 10.1.0.2/31}, b: {node: r3, interface: eth2, ip: 10.1.0.3/31}}
+  - {a: {node: r3, interface: eth1, ip: 10.1.0.4/31}, b: {node: r1, interface: eth2, ip: 10.1.0.5/31}}
+  - {a: {node: r1, interface: eth3, ip: 10.20.1.1/24}, b: {node: pc1, interface: eth1, ip: 10.20.1.10/24}}
+  - {a: {node: r2, interface: eth3, ip: 10.20.2.1/24}, b: {node: pc2, interface: eth1, ip: 10.20.2.10/24}}
+  - {a: {node: r3, interface: eth3, ip: 10.20.3.1/24}, b: {node: pc3, interface: eth1, ip: 10.20.3.10/24}}
+
+probes:
+  - {name: pc1-to-pc2, source: pc1, target: 10.20.2.10}
+  - {name: pc1-to-pc3, source: pc1, target: 10.20.3.10}
+  - {name: pc2-to-pc3, source: pc2, target: 10.20.3.10}

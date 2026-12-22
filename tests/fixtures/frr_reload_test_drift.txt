@@ -1,0 +1,30 @@
+2026-12-22 07:09:07,770  INFO: Called via "Namespace(input=None, reload=False, test=True, debug=False, log_level='info', stdout=True, pathspace=None, filename='/etc/frr/frr.conf', overwrite=False, bindir='/usr/bin', confdir='/etc/frr', rundir='/var/run/frr', vty_socket=None, daemon='', test_reset=False)"
+2026-12-22 07:09:07,770  INFO: Loading Config object from file /etc/frr/frr.conf
+2026-12-22 07:09:07,777  INFO: Loading Config object from vtysh show running
+2026-12-22 07:09:07,786  INFO: "frr version 10.2.1_git" cannot be removed
+
+Lines To Delete
+===============
+ipv6 forwarding
+
+Lines To Add
+============
+router bgp 65102
+ bgp log-neighbor-changes
+exit
+router bgp 65102
+ timers bgp 3 9
+exit
+router bgp 65102
+ address-family ipv4 unicast
+  neighbor 10.0.0.2 activate
+ exit
+exit
+router bgp 65102
+ address-family ipv4 unicast
+  neighbor 10.0.0.6 activate
+ exit
+exit
+frr version 10.2.1
+ip prefix-list PL-ORIGINATED seq 10 permit 10.10.2.0/24
+no ip prefix-list PL-ORIGINATED seq 10 permit 10.10.20.0/24

@@ -1,0 +1,94 @@
+# Alert design:
+# * Telemetry alerts fire when the collector itself is down or cannot read the lab.
+# * Network alerts are gated with `and on() <collector healthy>`, so they only
+#   fire on evidence from a working collector. When the exporter dies its
+#   series go stale (absent, not 0), so no network alert can fire from
+#   missing data; the telemetry alert fires instead.
+groups:
+  - name: netlab-telemetry
+    rules:
+      - alert: NetlabCollectorDown
+        expr: up{job="netlab"} == 0 or absent(up{job="netlab"})
+        for: 10s
+        labels: {severity: critical, kind: telemetry}
+        annotations:
+          summary: "netlab exporter is not being scraped"
+          description: "Network state is UNKNOWN, not failed. Check `docker ps -a --filter name=netlab-exporter`."
+      - alert: NetlabCollectorCannotReadLab
+        expr: netlab_collector_cycle_ok == 0 and on() up{job="netlab"} == 1
+        for: 15s
+        labels: {severity: critical, kind: telemetry}
+        annotations:
+          summary: "exporter is up but cannot reach any lab node over docker exec"
+      - alert: NetlabCollectorStale
+        expr: time() - netlab_collector_last_success_timestamp_seconds > 30 and on() up{job="netlab"} == 1
+        for: 10s
+        labels: {severity: warning, kind: telemetry}
+        annotations:
+          summary: "no successful collection cycle for 30s"
+      - alert: NetlabNodeUnreachable
+        expr: netlab_target_reachable == 0 and on() netlab_collector_cycle_ok == 1
+        for: 10s
+        labels: {severity: warning, kind: telemetry}
+        annotations:
+          summary: "{{ $labels.node }} does not answer on the management path"
+
+  - name: netlab-network
+    rules:
+      - alert: NetlabRoutingDaemonDown
+        expr: netlab_routing_daemon_up == 0 and on() (up{job="netlab"} == 1) and on() (netlab_collector_cycle_ok == 1)
+        for: 5s
+        labels: {severity: critical, kind: network}
+        annotations:
+          summary: "{{ $labels.daemon }} is not running on {{ $labels.node }}"
+      - alert: NetlabBgpSessionDown
+        expr: netlab_bgp_session_up == 0 and on() (up{job="netlab"} == 1) and on() (netlab_collector_cycle_ok == 1)
+        for: 5s
+        labels: {severity: critical, kind: network}
+        annotations:
+          summary: "BGP session {{ $labels.node }} -> {{ $labels.peer }} is not Established"
+      - alert: NetlabOspfAdjacencyDown
+        expr: netlab_ospf_adjacency_full == 0 and on() (up{job="netlab"} == 1)
+        for: 5s
+        labels: {severity: critical, kind: network}
+        annotations:
+          summary: "OSPF adjacency {{ $labels.node }} -> {{ $labels.peer }} is not Full"
+      - alert: NetlabExpectedRouteMissing
+        expr: netlab_expected_route_present == 0 and on() (up{job="netlab"} == 1) and on() (netlab_collector_cycle_ok == 1)
+        for: 5s
+        labels: {severity: critical, kind: network}
+        annotations:
+          summary: "{{ $labels.node }} is missing expected route {{ $labels.prefix }}"
+      - alert: NetlabRouteRedundancyLost
+        expr: (netlab_route_ecmp_ok == 0) and on(node, prefix) (netlab_expected_route_present == 1) and on() (up{job="netlab"} == 1)
+        for: 5s
+        labels: {severity: warning, kind: network}
+        annotations:
+          summary: "{{ $labels.node }} {{ $labels.prefix }} has fewer next hops than intended"
+      - alert: NetlabInterfaceDown
+        expr: netlab_interface_oper_up == 0 and on() (up{job="netlab"} == 1) and on() (netlab_collector_cycle_ok == 1)
+        for: 5s
+        labels: {severity: critical, kind: network}
+        annotations:
+          summary: "{{ $labels.node }}:{{ $labels.interface }} is down"
+      - alert: NetlabProbeLoss
+        expr: netlab_probe_loss_ratio > 0 and on() (up{job="netlab"} == 1)
+        for: 10s
+        labels: {severity: warning, kind: dataplane}
+        annotations:
+          summary: "probe {{ $labels.probe }} loses {{ $value | humanizePercentage }} of packets"
+      - alert: NetlabProbeLatencyHigh
+        expr: netlab_probe_rtt_avg_seconds > 0.02 and on() (up{job="netlab"} == 1)
+        for: 10s
+        labels: {severity: warning, kind: dataplane}
+        annotations:
+          summary: "probe {{ $labels.probe }} RTT {{ $value | humanizeDuration }}"
+      - alert: NetlabDataPlaneDegradedRoutingHealthy
+        expr: |
+          (max(netlab_probe_loss_ratio) > 0 or max(netlab_probe_rtt_avg_seconds) > 0.02)
+          and on() (min(netlab_bgp_session_up) == 1) and on() (min(netlab_expected_route_present) == 1)
+          and on() (up{job="netlab"} == 1)
+        for: 10s
+        labels: {severity: warning, kind: dataplane}
+        annotations:
+          summary: "forwarding is degraded while every BGP session and expected route is healthy"

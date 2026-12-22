@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.tmp
+
+# containerlab runtime state
+labs/*/clab-*/
+labs/*/.*.clab.yml.bak
+.clab*
+
+# per-run artifacts (experiment campaigns under results/experiments are kept)
+results/runs/
+results/backups/
