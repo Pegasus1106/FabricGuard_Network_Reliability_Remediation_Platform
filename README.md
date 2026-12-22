@@ -65,9 +65,9 @@ and keeps every raw observation.
 flowchart LR
     subgraph Intent["Intent"]
         INV["inventory/*.yml<br/>declarative intent"]
-        VAL["inventory.py<br/>schema + address checks"]
+        VAL["inventory.py<br/>schema and address checks"]
         SIM["intent.py<br/>BGP path-vector and<br/>OSPF SPF simulation"]
-        GEN["render.py + Jinja2<br/>config and topology generation"]
+        GEN["render.py with Jinja2<br/>config and topology generation"]
     end
 
     subgraph Lab["Lab (containerlab)"]
@@ -225,7 +225,7 @@ fire from missing data. Only the telemetry alert fires.
 
 ```mermaid
 flowchart LR
-    A[collect + check] --> B{failing checks?}
+    A[collect and check] --> B{failing checks?}
     B -- no --> OK[healthy: no changes]
     B -- yes --> C[plan actions<br/>with config diff]
     C --> D{dry run?}
