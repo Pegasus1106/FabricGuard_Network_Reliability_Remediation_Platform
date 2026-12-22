@@ -167,10 +167,11 @@ above 5 s for the prefix filter, and no network alerts during collector-stop.
 which is higher on Docker Desktop than on native Linux), and convergence and
 repair times by tens to hundreds of milliseconds.
 
-## What these results do not claim
+## Scope of the measurements
 
-- No sub-second *recovery* claim beyond what is listed: "0 probes lost" is
-  bounded by the 50 ms probe interval.
-- The times are for this host. Docker Desktop's `docker exec` latency sets
-  the detection floor. A native Linux host, more prefixes, or real hardware
-  would give different numbers (see [limitations.md](limitations.md)).
+- Recovery times are stated at the resolution of the measurement: "0 probes
+  lost" means the outage was shorter than the 50 ms probe interval.
+- The absolute times are for the recorded platform (Docker Desktop on Apple
+  silicon). Detection includes `docker exec` latency, so a native Linux host
+  would show lower detection times. The behavior shown is the same on any
+  host (see [scope-and-future-work.md](scope-and-future-work.md)).

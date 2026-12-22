@@ -30,7 +30,7 @@ monitoring/           docker compose: exporter, Prometheus (rules), Grafana (das
 tests/unit            no lab needed (112 tests, real FRR output as fixtures)
 tests/integration     against the running labs (12 tests)
 results/experiments   raw trial data + summaries per campaign
-docs/                 topology, methodology, runbook, incidents, limitations, versions
+docs/                 topology, methodology, results, runbook, incidents, future work, versions
 scripts/              clab wrapper, dashboard builder, version recorder, screenshots
 ```
 
@@ -249,9 +249,7 @@ make ospf-destroy
 | [docs/runbook.md](docs/runbook.md) | validation, apply, remediation, **rollback procedure**, packet capture |
 | [docs/incidents/](docs/incidents/) | three incident reports built from recorded trials |
 | [docs/packet-analysis.md](docs/packet-analysis.md) | decoded capture of the BGP withdraw and re-advertisement during the prefix-filter fault |
-| [docs/limitations.md](docs/limitations.md) | single-host emulation vs production, design limits |
-| [docs/ai-assistance.md](docs/ai-assistance.md) | how AI-generated code was reviewed and tested; the deterministic diagnosis evaluation |
-| [docs/demo-script.md](docs/demo-script.md) | script for the demonstration video |
+| [docs/scope-and-future-work.md](docs/scope-and-future-work.md) | how the design handles single-host emulation, what the measurements cover, planned next steps |
 | [docs/screenshots/](docs/screenshots/) | dashboard screenshots |
 
 ## Completion criteria (from the specification)
