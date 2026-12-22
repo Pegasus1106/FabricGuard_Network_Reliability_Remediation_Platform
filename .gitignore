@@ -12,3 +12,6 @@ labs/*/.*.clab.yml.bak
 # per-run artifacts (experiment campaigns under results/experiments are kept)
 results/runs/
 results/backups/
+
+# macOS
+.DS_Store
